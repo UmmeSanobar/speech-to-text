@@ -1,0 +1,6 @@
+fastapi
+uvicorn[standard]
+sqlalchemy
+faster-whisper
+av==15.1.0
+psycopg2-binary

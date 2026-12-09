@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Speech to Text</title>
+<style>
+ body{font-family:system-ui,sans-serif;max-width:860px;margin:2rem auto;padding:0 1rem;color:#222}
+ button{padding:.5rem 1rem;border:0;border-radius:6px;background:#2563eb;color:#fff;cursor:pointer}
+ button.red{background:#dc2626} button.grey{background:#6b7280}
+ #live{min-height:120px;border:1px solid #ccc;border-radius:8px;padding:1rem;margin:1rem 0;white-space:pre-wrap}
+ .item{border:1px solid #ddd;border-radius:8px;padding:.75rem;margin:.75rem 0}
+ .item small{color:#666} textarea,input{width:100%;box-sizing:border-box;margin:.25rem 0;padding:.4rem}
+</style></head><body>
+<h1>🎙️ Real-time Speech to Text</h1>
+<p>Hindi + English (Hinglish) supported · powered by open-source Whisper</p>
+<select id="lang"><option value="auto">Auto-detect</option><option value="hi">Hindi/Hinglish</option><option value="en">English</option></select>
+<button id="rec">Start</button> <button id="save" class="grey">Save transcript</button>
+<div id="live" aria-live="polite">Press Start and speak…</div>
+<h2>History</h2><div id="list"></div>
+<script>
+const $ = id => document.getElementById(id);
+let ws, stream, recording = false, full = "";
+
+async function start() {
+  stream = await navigator.mediaDevices.getUserMedia({audio:true});
+  ws = new WebSocket(`${location.protocol==="https:"?"wss":"ws"}://${location.host}/ws/transcribe?lang=${$("lang").value}`);
+  ws.onmessage = e => { const t = JSON.parse(e.data).text; if (t) { full += (full?" ":"") + t; $("live").textContent = full; } };
+  await new Promise(r => ws.onopen = r);
+  recording = true; $("rec").textContent = "Stop"; $("rec").className = "red";
+  if (!full) $("live").textContent = "Listening…";
+  loop();
+}
+// Each 4s slice is a standalone file so the server can decode it independently
+function loop() {
+  if (!recording) return;
+  const rec = new MediaRecorder(stream), parts = [];
+  rec.ondataavailable = e => parts.push(e.data);
+  rec.onstop = () => { if (ws.readyState===1 && parts.length) parts[0].size && ws.send(new Blob(parts)); };
+  rec.start(); setTimeout(() => { rec.stop(); loop(); }, 2500);
+}
+function stop() {
+  recording = false; stream.getTracks().forEach(t => t.stop());
+  setTimeout(() => ws.close(), 6000); // let the last chunk finish
+  $("rec").textContent = "Start"; $("rec").className = "";
+}
+$("rec").onclick = () => recording ? stop() : start();
+
+$("save").onclick = async () => {
+  if (!full.trim()) return;
+  await fetch("/api/transcripts", {method:"POST", headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({title: full.slice(0,40), text: full, language: $("lang").value})});
+  full = ""; $("live").textContent = "Saved ✔"; load();
+};
+
+async function load() {
+  const items = await (await fetch("/api/transcripts")).json();
+  $("list").innerHTML = "";
+  items.forEach(t => {
+    const d = document.createElement("div"); d.className = "item";
+    d.innerHTML = `<input value="${t.title.replace(/"/g,'&quot;')}"><textarea rows="3"></textarea>
+      <small>${new Date(t.created_at+"Z").toLocaleString()} · ${t.language}</small><br>
+      <button>Update</button> <button class="red">Delete</button>`;
+    const [title, text] = [d.querySelector("input"), d.querySelector("textarea")];
+    text.value = t.text;
+    const [up, del] = d.querySelectorAll("button");
+    up.onclick = async () => { await fetch("/api/transcripts/"+t.id, {method:"PUT", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({title:title.value, text:text.value, language:t.language})}); load(); };
+    del.onclick = async () => { await fetch("/api/transcripts/"+t.id, {method:"DELETE"}); load(); };
+    $("list").appendChild(d);
+  });
+}
+load();
+</script></body></html>
