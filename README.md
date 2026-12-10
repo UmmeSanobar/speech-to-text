@@ -31,3 +31,6 @@ Deploy the Dockerfile, add a managed PostgreSQL, set `DATABASE_URL`. Use >=2GB R
 2. Create a new Web Service from this repository and select Docker as the runtime.
 3. Add the environment variables `DATABASE_URL` and `WHISPER_MODEL` (see `.env.example`).
 4. Deploy. The app is served over HTTPS, which the browser needs for microphone access.
+
+## Architecture
+Browser microphone -> 2.5s audio chunks -> WebSocket (/ws/transcribe) -> faster-whisper -> text sent back live -> Save -> REST API (/api/transcripts) -> PostgreSQL
