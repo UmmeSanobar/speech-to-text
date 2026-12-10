@@ -25,3 +25,9 @@ Deploy the Dockerfile, add a managed PostgreSQL, set `DATABASE_URL`. Use >=2GB R
 - Transcription is chunk-based (about 2.5 seconds per chunk), so text appears with a short delay
 - Words at chunk boundaries can occasionally be cut
 - Accuracy depends on the Whisper model size (tiny / base / small)
+
+- ## Deployment on Render
+1. Create a PostgreSQL database on Render and copy its Internal Database URL.
+2. Create a new Web Service from this repository and select Docker as the runtime.
+3. Add the environment variables `DATABASE_URL` and `WHISPER_MODEL` (see `.env.example`).
+4. Deploy. The app is served over HTTPS, which the browser needs for microphone access.
