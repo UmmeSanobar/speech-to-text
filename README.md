@@ -34,3 +34,5 @@ Deploy the Dockerfile, add a managed PostgreSQL, set `DATABASE_URL`. Use >=2GB R
 
 ## Architecture
 Browser microphone -> 2.5s audio chunks -> WebSocket (/ws/transcribe) -> faster-whisper -> text sent back live -> Save -> REST API (/api/transcripts) -> PostgreSQL
+
+
