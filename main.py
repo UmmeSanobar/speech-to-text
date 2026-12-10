@@ -112,4 +112,7 @@ def delete(tid: int, db=Depends(get_db)):
 def index():
     return FileResponse("static/index.html")
 
+@app.get("/health")
+def health():
+    return {"status": "ok"}
 app.mount("/static", StaticFiles(directory="static"), name="static")
