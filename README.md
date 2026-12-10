@@ -35,4 +35,10 @@ Deploy the Dockerfile, add a managed PostgreSQL, set `DATABASE_URL`. Use >=2GB R
 ## Architecture
 Browser microphone -> 2.5s audio chunks -> WebSocket (/ws/transcribe) -> faster-whisper -> text sent back live -> Save -> REST API (/api/transcripts) -> PostgreSQL
 
+## How to use
+1. Choose a language (Auto-detect, Hindi/Hinglish or English).
+2. Click Start and allow microphone access.
+3. Speak; the text appears live on the screen.
+4. Click Stop, then Save transcript to store it in the history.
+5. Edit or delete saved transcripts from the History section.
 
