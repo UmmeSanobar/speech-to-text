@@ -14,3 +14,14 @@ Browser records 4-second audio slices -> WebSocket `/ws/transcribe` -> Whisper -
 
 ## Deploy (Render / Railway / Fly)
 Deploy the Dockerfile, add a managed PostgreSQL, set `DATABASE_URL`. Use >=2GB RAM for `small` (or `WHISPER_MODEL=base` on free tiers).
+## Features
+- Real-time speech-to-text for Hindi, English and mixed (Hinglish) speech
+- Open-source Whisper model (faster-whisper), no paid API
+- Live transcription over WebSocket
+- Transcript history with create, read, update and delete (CRUD)
+- PostgreSQL storage in production, SQLite for local development
+
+## Limitations
+- Transcription is chunk-based (about 2.5 seconds per chunk), so text appears with a short delay
+- Words at chunk boundaries can occasionally be cut
+- Accuracy depends on the Whisper model size (tiny / base / small)
